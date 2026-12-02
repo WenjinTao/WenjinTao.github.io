@@ -78,13 +78,13 @@ renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 document.body.appendChild(renderer.domElement);
 
 const scene = new THREE.Scene();
-const camera = new THREE.PerspectiveCamera(38, innerWidth / innerHeight, 0.03, 200);
-camera.position.set(1.3, 0.45, 1.5);                   // the Isaac camera (USD 1.3, -1.5, 0.45)
+const camera = new THREE.PerspectiveCamera(45, innerWidth / innerHeight, 0.03, 200);
+camera.position.set(1.6, 0.45, -0.9);                  // low, with the tree behind the spot where the leaves land
 const controls = new OrbitControls(camera, renderer.domElement);
-controls.target.set(0, 0.3, 0);
+controls.target.set(0, 0.6, 0.15);
 controls.enableDamping = true;
 controls.maxPolarAngle = Math.PI / 2 - 0.02;
-controls.minDistance = 0.15; controls.maxDistance = 12;
+controls.minDistance = 0.15; controls.maxDistance = 30;
 controls.update();
 
 // ---------- sky + sun: low and warm from +x, 25 deg up (as in Isaac)
@@ -102,11 +102,11 @@ scene.environmentIntensity = 0.6;
 scene.fog = new THREE.Fog(0xc4cfd8, 9, 45);
 
 const sun = new THREE.DirectionalLight(0xffdcae, 2.6);
-sun.position.copy(sunDir).multiplyScalar(8);
-sun.target.position.set(0, 0, 0);
+sun.position.copy(sunDir).multiplyScalar(22).add(new THREE.Vector3(-1.5, 0, 1));
+sun.target.position.set(-1.5, 0, 1);
 sun.castShadow = true;
 sun.shadow.mapSize.set(4096, 4096);
-const sc = sun.shadow.camera; sc.left = -3; sc.right = 3; sc.top = 3; sc.bottom = -3; sc.near = 1; sc.far = 20;
+const sc = sun.shadow.camera; sc.left = -6.5; sc.right = 6.5; sc.top = 10; sc.bottom = -3; sc.near = 1; sc.far = 60;   // the fall and the tree
 sun.shadow.bias = -0.0004; sun.shadow.normalBias = 0.01; sun.shadow.radius = 3;
 scene.add(sun, sun.target);
 
@@ -226,6 +226,64 @@ renderer.domElement.addEventListener('pointerup', e => {                 // a ta
   pinned = (k === pinned) ? -1 : k; hover = -1;
   highlight(pinned, true); showCard(pinned);
 });
+
+// ---------- the tree: a red maple grown by leaves/tree/tree_gen.py (tree.json, fetched once the page is up).
+// It is scenery: the recorded fall was simulated without it. Wood = one mesh, twigs = lines, every leaf = one
+// textured quad drawn as an instance (top scan on the front faces, underside scan on the back faces).
+fetch('tree.json').then(r => (r.ok ? r.json() : null)).then(T => {
+  if (!T) return;
+  const f32 = (b, A, k) => Float32Array.from(dec(b, A), v => v / k);
+  const wg = new THREE.BufferGeometry();
+  wg.setAttribute('position', new THREE.BufferAttribute(f32(T.wood.p, Int16Array, 1000), 3));
+  wg.setAttribute('normal', new THREE.BufferAttribute(f32(T.wood.n, Int8Array, 127), 3));
+  wg.setAttribute('uv', new THREE.BufferAttribute(f32(T.wood.uv, Int16Array, 256), 2));
+  wg.setIndex(new THREE.BufferAttribute(dec(T.wood.i, Uint32Array), 1));
+  const bark = tex(T.wood.bark); bark.wrapS = bark.wrapT = THREE.RepeatWrapping;
+  const wood = new THREE.Mesh(wg, new THREE.MeshStandardMaterial({ map: bark, roughness: 0.95 }));
+  wood.castShadow = wood.receiveShadow = true;
+  const tg = new THREE.BufferGeometry();
+  tg.setAttribute('position', new THREE.BufferAttribute(f32(T.wood.twigs, Int16Array, 1000), 3));
+  const twigs = new THREE.LineSegments(tg, new THREE.LineBasicMaterial({ color: 0x4b3b2d }));
+  const tree = new THREE.Group();
+  tree.add(wood, twigs);
+
+  const I = dec(T.inst, Int16Array), M = dec(T.meta, Uint8Array), n = T.n_leaves;
+  const m4 = new THREE.Matrix4(), v = new THREE.Vector3(), q = new THREE.Quaternion(), sc = new THREE.Vector3(), col = new THREE.Color();
+  T.protos.forEach((pr, pi) => {
+    const g = new THREE.BufferGeometry();          // the blade's rectangle in its own plane; USD (x, y, z) -> (x, z, -y)
+    g.setAttribute('position', new THREE.BufferAttribute(new Float32Array(pr.xy.flatMap(([x, y]) => [x, pr.z, -y])), 3));
+    g.setAttribute('uv', new THREE.BufferAttribute(new Float32Array(pr.uv.flat()), 2));
+    g.setIndex([0, 1, 2, 0, 2, 3]);
+    g.computeVertexNormals();
+    const ids = []; for (let k = 0; k < n; k++) if (Math.floor(M[2 * k + 1] / 3) === pi) ids.push(k);
+    const mk = (uri, side, glow) => { const t = tex(uri); return new THREE.MeshStandardMaterial({ map: t, alphaTest: 0.5, side,
+      roughness: 0.7, emissiveMap: t, emissive: 0xffffff, emissiveIntensity: glow }); };
+    // seen from below a leaf is lit through the blade: a little of its own colour as glow stands in for that
+    const top = new THREE.InstancedMesh(g, mk(pr.top, THREE.FrontSide, 0.06), ids.length);
+    const under = new THREE.InstancedMesh(g, mk(pr.under, THREE.BackSide, 0.22), ids.length);
+    ids.forEach((k, j) => {
+      const o = 7 * k;
+      v.set(I[o] / 1000, I[o + 1] / 1000, I[o + 2] / 1000);
+      q.set(I[o + 3] / 32767, I[o + 4] / 32767, I[o + 5] / 32767, I[o + 6] / 32767).normalize();
+      sc.setScalar(M[2 * k] / 100);
+      m4.compose(v, q, sc);
+      top.setMatrixAt(j, m4); under.setMatrixAt(j, m4);
+      col.setRGB(...T.tints[M[2 * k + 1] % 3]);
+      top.setColorAt(j, col); under.setColorAt(j, col);
+    });
+    top.castShadow = true;
+    top.receiveShadow = under.receiveShadow = true;
+    top.frustumCulled = under.frustumCulled = false;
+    tree.add(top, under);
+  });
+  // tree pit: bare soil with a stone edge, so the trunk does not grow out of the concrete
+  const pit = new THREE.Mesh(new THREE.CircleGeometry(0.85, 48), new THREE.MeshStandardMaterial({ color: 0x3a2e24, roughness: 1 }));
+  const rim = new THREE.Mesh(new THREE.RingGeometry(0.85, 0.97, 64), new THREE.MeshStandardMaterial({ color: 0x8d8a84, roughness: 0.9 }));
+  for (const m of [pit, rim]) { m.rotation.x = -Math.PI / 2; m.position.set(T.trunk[0], 0.004, T.trunk[2]); m.receiveShadow = true; tree.add(m); }
+  rim.position.y = 0.012;
+  scene.add(tree);
+  document.getElementById('credit').insertAdjacentHTML('beforeend', ` · tree: ${T.n_leaves.toLocaleString('en-US')} red maple leaves from two of the scans`);
+}).catch(() => { /* no tree.json: the page works without the tree */ });
 
 // ---------- loop
 addEventListener('resize', () => { camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix();
