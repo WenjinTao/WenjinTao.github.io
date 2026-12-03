@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Rotor Line Live</title>
+<title>Rotor Assembly Line</title>
 <style>
   :root { --bg: #c9cccf; --fg: #1d2126; --dim: #555d66; --panel: rgba(240,242,244,.86); --line: #aab1b8; --acc: #1f5fbf; }
   @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --bg: #1a1d21; --fg: #dfe3e8; --dim: #97a0aa; --panel: rgba(24,27,31,.86); --line: #3a4048; --acc: #6ea2ff; } }
@@ -28,15 +28,15 @@
 </script>
 </head>
 <body>
-<div id="hud" class="panel"><b>Rotor assembly line</b> <span class="d">— every part written as code, 36 s loop = two rotors at 18 s takt</span><div id="stats" class="d">building…</div></div>
+<div id="hud" class="panel"><b>Rotor Assembly Line</b> <span class="d">— a motor rotor assembly line built in NVIDIA Isaac Sim, rewritten as code for the web. Two rotors every 36 s</span><div id="stats" class="d">building…</div></div>
 <div id="bar" class="panel">
   <button id="play" title="Play / pause (space)">Pause</button>
   <select id="speed" title="Playback speed"><option value="0.25">¼×</option><option value="0.5">½×</option><option value="1" selected>1×</option><option value="2">2×</option></select>
   <input id="scrub" type="range" min="0" max="1000" value="0" aria-label="Timeline">
   <span id="time" class="d">0.0 / 36.0 s</span>
   <span class="sep"></span>
-  <button id="ao" class="on" title="Ambient occlusion">AO</button>
-  <button id="det" class="on" title="Surface detail">Detail</button>
+  <button id="ao" class="on" title="Soft contact shadows (ambient occlusion)">Soft shadows</button>
+  <button id="det" class="on" title="Surface detail, drawn by shader code">Surface detail</button>
   <span class="sep"></span>
   <div id="cams"></div>
 </div>
@@ -2156,7 +2156,7 @@ function useCam(c) {
   camera.fov = c[6]; camera.updateProjectionMatrix(); controls.update();
 }
 const names = Object.keys(CAMS), camBox = document.getElementById('cams');
-for (const n of names) { const b = document.createElement('button'); b.textContent = n.replace(/_/g, ' '); b.onclick = () => useCam(CAMS[n]); camBox.appendChild(b); }
+for (const n of names) { const b = document.createElement('button'); b.textContent = n.replace(/_/g, ' ').replace(/([a-z])(\d)/, '$1 $2').replace(/^./, c => c.toUpperCase()); b.onclick = () => useCam(CAMS[n]); camBox.appendChild(b); }
 useCam(CAMS.line || CAMS[names[0]]);
 
 // post: GTAO for contact shadows between parts, then tone mapping / sRGB in OutputPass
@@ -2188,7 +2188,7 @@ $('det').onclick = () => {
 };
 
 const kb = (document.documentElement.outerHTML.length / 1024).toFixed(0);
-$('stats').textContent = `${st.geos} part shapes · ${st.inst} placed · ${NODES.length} animated nodes · ${(st.tris / 1e6).toFixed(2)} M tris · built in ${st.ms.toFixed(0)} ms · page ${kb} kB`;
+$('stats').textContent = `${st.geos} different parts · ${st.inst} placed · ${NODES.length} moving · ${(st.tris / 1e6).toFixed(2)} M triangles · page ${kb} kB`;
 
 // Interaction quality (same scheme as the SimReady pages). AO costs ~50 ms/frame on an integrated GPU at 2.5k px.
 // Camera moving: no AO, and 1x pixels if frames still run long. Playing with the camera still: full quality only if this
@@ -2236,7 +2236,6 @@ renderer.setAnimationLoop(() => {
     if (fullN === 4) fullEma = raw; else if (fullN > 4) fullEma = fullEma * 0.8 + raw * 0.2;   // skip warm-up frames
     if (fullN === 14) {                                          // decide after ~10 frames: ~1 s even on a slow GPU
       if (fullEma > 25) playFull = false;
-      $('stats').textContent += ` · ${Math.round(1000 / fullEma)} fps with AO → ${playFull ? 'AO while playing' : 'AO when paused'}`;
     }
   }
 });

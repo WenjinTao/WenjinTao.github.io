@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>SimReady forklift</title>
+<title>SimReady Forklift</title>
 <style>
   :root { --bg: #c9cccf; --fg: #1d2126; --dim: #555d66; --panel: rgba(240,242,244,.86); --line: #aab1b8; --acc: #1f5fbf; }
   @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --bg: #1a1d21; --fg: #dfe3e8; --dim: #97a0aa; --panel: rgba(24,27,31,.86); --line: #3a4048; --acc: #6ea2ff; } }
@@ -29,15 +29,15 @@
 </script>
 </head>
 <body>
-<div id="hud" class="panel"><b>SimReady forklift</b> <span class="d">— textures rewritten as a material palette + shader code</span>
+<div id="hud" class="panel"><b>SimReady Forklift</b> <span class="d">— a heavy simulation asset rebuilt as one small web page: its textures became a color palette and shader code</span>
   <div id="stats" class="d">decoding…</div><div id="sw" title="Material palette"></div></div>
 <div id="bar" class="panel">
   <button id="spin" class="on" title="Turntable">Turn</button>
   <span class="sep"></span>
-  <button id="ao" class="on" title="Ambient occlusion">AO</button>
-  <button id="det" class="on" title="Procedural surface detail + grime">Detail</button>
-  <button id="pal" title="Show palette regions in flat colours">Regions</button>
-  <button id="wire" title="Wireframe">Wire</button>
+  <button id="ao" class="on" title="Soft contact shadows (ambient occlusion)">Soft shadows</button>
+  <button id="det" class="on" title="Surface detail and grime, drawn by shader code">Surface detail</button>
+  <button id="pal" title="Show the palette regions in flat colors">Palette</button>
+  <button id="wire" title="Show the triangles">Wireframe</button>
   <span class="sep"></span>
   <button data-v="34">¾ front</button><button data-v="side">Side</button><button data-v="back">Rear</button><button data-v="top">Top</button>
 </div>
@@ -311,12 +311,11 @@ const $ = id => document.getElementById(id);
 const S = META.stats, kb = (document.documentElement.outerHTML.length / 1024).toFixed(0);
 const ncol = META.palette.filter(p => !['glass', 'decal', 'atlas'].includes(p.cls)).length;
 $('stats').innerHTML = `<table>
-<tr><td>source</td><td>NVIDIA SimReady vehicle_forklift_orange_a01: 25 MB to render (19 MB geometry + 6.3 MB textures)</td></tr>
-<tr><td>this page</td><td>${kb} kB, one file</td></tr>
+<tr><td>original</td><td>NVIDIA SimReady forklift, 25 MB (19 MB geometry + 6.3 MB textures)</td></tr>
+<tr><td>size</td><td>${kb} kB, one HTML file</td></tr>
 <tr><td>triangles</td><td>${S.src_tris.toLocaleString()} → ${tris.toLocaleString()}</td></tr>
-<tr><td>textures</td><td>10 × 1024² PNG → ${ncol}-colour palette + shader; decal kept as ${(S.decal_bytes / 1024).toFixed(0)} kB jpg</td></tr>
-<tr><td>shape error</td><td>median ${S.deviation_mm.orig_to_new_50} mm · p95 ${S.deviation_mm.orig_to_new_95} mm · p99 ${S.deviation_mm.orig_to_new_99} mm</td></tr>
-<tr><td>built</td><td>${buildMs.toFixed(0)} ms in the browser</td></tr></table>`;
+<tr><td>textures</td><td>10 image files → ${ncol} palette colors and shader code; one decal kept as a ${(S.decal_bytes / 1024).toFixed(0)} kB image</td></tr>
+<tr><td>accuracy</td><td>99 % of the surface within ${(+S.deviation_mm.orig_to_new_99).toFixed(1)} mm of the original</td></tr></table>`;
 for (const p of META.palette) { if (p.cls === 'glass') continue; const s = document.createElement('span'); s.style.background = `rgb(${p.rgb.map(v => Math.round(v * 255))})`; s.title = `${p.cls} · rough ${p.rough} · metal ${p.metal}`; $('sw').appendChild(s); }
 
 let spin = true;

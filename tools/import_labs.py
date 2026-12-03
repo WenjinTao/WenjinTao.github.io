@@ -87,7 +87,7 @@ def rotor_line():
 
 def steering_wheel():
     """SimReady steering wheel: press the buttons, roll the thumb wheels, pull the paddles (MuJoCo WASM)."""
-    one_page(os.path.join(os.path.dirname(SRC_SCENES), "steering_wheel"), os.path.join(SRC_THUMBS, "wb_steering_wheel.jpg"), "steering-wheel")
+    one_page(os.path.join(os.path.dirname(SRC_SCENES), "steering_wheel"), os.path.join(SRC_THUMBS, "wb_steering_wheel_cover.jpg"), "steering-wheel")
 
 
 def leaves():
