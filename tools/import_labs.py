@@ -8,6 +8,10 @@
   (Zenodo 10.5281/zenodo.5061353, CC BY 4.0) - credited on both pages.
 - simready-forklift: 'assets as code', usd2three/out/forklift (one HTML file), same nav stripping.
 - forklift-physics: the same forklift driven with MuJoCo WASM physics, usd2three/out/forklift_physics (one HTML file).
+- duck-sweater, try-on, escalator: live cloth scenes and the G1 escalator ride from Small worlds (usd2three/out/scenes/<name>, one HTML file each).
+- rotor-line: the motor rotor assembly line as code, usd2three/out/rotor_line (index.html only).
+- steering-wheel: the SimReady steering wheel with working buttons, thumb wheels and paddles (MuJoCo WASM),
+  usd2three/out/steering_wheel (index.html only).
 Banana Boolean has its own publisher: personal-projects/banana-web/publish.py taowenjin.
 """
 import os
@@ -24,6 +28,8 @@ SRC_FORKLIFT = r"D:\Wenjin\content\linkedin\usd2three\out\forklift"
 SRC_THUMB_FORKLIFT = r"D:\Wenjin\content\linkedin\usd2three\out\thumbs\wb_forklift.jpg"
 SRC_FORKLIFT_PHYS = r"D:\Wenjin\content\linkedin\usd2three\out\forklift_physics"
 SRC_THUMB_FORKLIFT_PHYS = r"D:\Wenjin\content\linkedin\usd2three\out\thumbs\wb_forklift_physics.jpg"
+SRC_SCENES = r"D:\Wenjin\content\linkedin\usd2three\out\scenes"
+SRC_THUMBS = r"D:\Wenjin\content\linkedin\usd2three\out\thumbs"
 
 
 def strip_nav(s):
@@ -35,12 +41,22 @@ def thumb(src, name):
         os.path.join(ROOT, "public", "labs", "thumbs", name + ".jpg"), quality=84, optimize=True, progressive=True)
 
 
-def one_page(src, src_thumb, name):
+def one_page(src, src_thumb, name, home='../index.html', keep_nav=False):
+    """keep_nav: the Small worlds nav block also carries the phone sound fix, the touch hints and the CSS that hides
+    keyboard hints on phones, so scenes that need those keep it; only the back link is pointed at this site."""
     dst = os.path.join(ROOT, "public", "labs", name)
     os.makedirs(dst, exist_ok=True)
-    s = strip_nav(open(os.path.join(src, "index.html"), encoding="utf-8").read())
-    assert "site-nav" not in s
-    s = s.replace('href="../index.html"', 'href="/"')
+    s = open(os.path.join(src, "index.html"), encoding="utf-8").read()
+    if keep_nav:
+        for a, b in (('aria-label="Back to all worlds">&#8592; Small worlds</a>', 'aria-label="Back to taowenjin.com">&#8592; Wenjin Tao</a>'),):
+            assert s.count(a) == 1, name
+            s = s.replace(a, b)
+    else:
+        s = strip_nav(s)
+        assert "site-nav" not in s
+    s = s.replace(f'href="{home}"', 'href="/"')
+    s = s.replace(" \u00b7 Small worlds</title>", "</title>", 1)
+    assert home not in s, name
     open(os.path.join(dst, "index.html"), "w", encoding="utf-8", newline="\n").write(s)
     thumb(src_thumb, name)
     print(f"{name}: {os.path.getsize(os.path.join(dst, 'index.html')) / 1e6:.2f} MB -> {dst}")
@@ -54,6 +70,24 @@ def forklift():
 def forklift_physics():
     """The same forklift driven in the browser: MuJoCo WASM, takes a pallet off a rack."""
     one_page(SRC_FORKLIFT_PHYS, SRC_THUMB_FORKLIFT_PHYS, "forklift-physics")
+
+
+def scenes():
+    """Small worlds scenes: the Microduck's knitted sweater, the try-on room (patterns sewn and draped in the
+    browser), and the Unitree G1 riding an escalator of 56 step bodies (MuJoCo)."""
+    for scene, thumb_name, name in (("duck_sweater", "duck_sweater", "duck-sweater"), ("tryon", "tryon", "try-on"),
+                                    ("escalator", "wb_escalator", "escalator")):
+        one_page(os.path.join(SRC_SCENES, scene), os.path.join(SRC_THUMBS, thumb_name + ".jpg"), name, home="../../index.html", keep_nav=True)
+
+
+def rotor_line():
+    """The rotor assembly line (a 17 MB animated USD) as one ~0.7 MB page: every part is code."""
+    one_page(os.path.join(os.path.dirname(SRC_SCENES), "rotor_line"), os.path.join(SRC_THUMBS, "wb_rotor_line.jpg"), "rotor-line")
+
+
+def steering_wheel():
+    """SimReady steering wheel: press the buttons, roll the thumb wheels, pull the paddles (MuJoCo WASM)."""
+    one_page(os.path.join(os.path.dirname(SRC_SCENES), "steering_wheel"), os.path.join(SRC_THUMBS, "wb_steering_wheel.jpg"), "steering-wheel")
 
 
 def leaves():
@@ -77,3 +111,6 @@ if __name__ == "__main__":
     leaves()
     forklift()
     forklift_physics()
+    scenes()
+    rotor_line()
+    steering_wheel()
