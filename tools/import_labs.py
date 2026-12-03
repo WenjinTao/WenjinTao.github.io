@@ -12,6 +12,8 @@
 - rotor-line: the motor rotor assembly line as code, usd2three/out/rotor_line (index.html only).
 - steering-wheel: the SimReady steering wheel with working buttons, thumb wheels and paddles (MuJoCo WASM),
   usd2three/out/steering_wheel (index.html only).
+- towel-fold: a Franka folds a SimReady towel into a basket, a Newton cloth run replayed,
+  usd2three/out/towel_fold (one HTML file).
 Banana Boolean has its own publisher: personal-projects/banana-web/publish.py taowenjin.
 """
 import os
@@ -90,6 +92,11 @@ def steering_wheel():
     one_page(os.path.join(os.path.dirname(SRC_SCENES), "steering_wheel"), os.path.join(SRC_THUMBS, "wb_steering_wheel_cover.jpg"), "steering-wheel")
 
 
+def towel_fold():
+    """Towel fold: a Franka quarter-folds a SimReady towel and drops it in a basket (Newton VBD cloth, replayed)."""
+    one_page(os.path.join(os.path.dirname(SRC_SCENES), "towel_fold"), os.path.join(SRC_THUMBS, "wb_towel_fold.jpg"), "towel-fold")
+
+
 def leaves():
     dst = os.path.join(ROOT, "public", "labs", "simready-leaves")
     if os.path.exists(dst):
@@ -114,3 +121,4 @@ if __name__ == "__main__":
     scenes()
     rotor_line()
     steering_wheel()
+    towel_fold()
