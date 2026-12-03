@@ -7,6 +7,7 @@
   and links that pointed at the Small worlds landing page go to this site's home instead. Scans: LeafSnap30
   (Zenodo 10.5281/zenodo.5061353, CC BY 4.0) - credited on both pages.
 - simready-forklift: 'assets as code', usd2three/out/forklift (one HTML file), same nav stripping.
+- forklift-physics: the same forklift driven with MuJoCo WASM physics, usd2three/out/forklift_physics (one HTML file).
 Banana Boolean has its own publisher: personal-projects/banana-web/publish.py taowenjin.
 """
 import os
@@ -21,6 +22,8 @@ SRC_THUMB = r"D:\Wenjin\content\linkedin\usd2three\out\thumbs\wb_leafsnap.jpg"
 SRC_THUMB_FALL = r"D:\Wenjin\content\linkedin\usd2three\out\thumbs\wb_leafsnap_fall.jpg"
 SRC_FORKLIFT = r"D:\Wenjin\content\linkedin\usd2three\out\forklift"
 SRC_THUMB_FORKLIFT = r"D:\Wenjin\content\linkedin\usd2three\out\thumbs\wb_forklift.jpg"
+SRC_FORKLIFT_PHYS = r"D:\Wenjin\content\linkedin\usd2three\out\forklift_physics"
+SRC_THUMB_FORKLIFT_PHYS = r"D:\Wenjin\content\linkedin\usd2three\out\thumbs\wb_forklift_physics.jpg"
 
 
 def strip_nav(s):
@@ -32,16 +35,25 @@ def thumb(src, name):
         os.path.join(ROOT, "public", "labs", "thumbs", name + ".jpg"), quality=84, optimize=True, progressive=True)
 
 
-def forklift():
-    """Assets as code: the SimReady forklift (a 25 MB USD asset) rebuilt as one ~0.5 MB HTML page."""
-    dst = os.path.join(ROOT, "public", "labs", "simready-forklift")
+def one_page(src, src_thumb, name):
+    dst = os.path.join(ROOT, "public", "labs", name)
     os.makedirs(dst, exist_ok=True)
-    s = strip_nav(open(os.path.join(SRC_FORKLIFT, "index.html"), encoding="utf-8").read())
+    s = strip_nav(open(os.path.join(src, "index.html"), encoding="utf-8").read())
     assert "site-nav" not in s
     s = s.replace('href="../index.html"', 'href="/"')
     open(os.path.join(dst, "index.html"), "w", encoding="utf-8", newline="\n").write(s)
-    thumb(SRC_THUMB_FORKLIFT, "simready-forklift")
-    print(f"simready-forklift: {os.path.getsize(os.path.join(dst, 'index.html')) / 1e6:.2f} MB -> {dst}")
+    thumb(src_thumb, name)
+    print(f"{name}: {os.path.getsize(os.path.join(dst, 'index.html')) / 1e6:.2f} MB -> {dst}")
+
+
+def forklift():
+    """Assets as code: the SimReady forklift (a 25 MB USD asset) rebuilt as one ~0.5 MB HTML page."""
+    one_page(SRC_FORKLIFT, SRC_THUMB_FORKLIFT, "simready-forklift")
+
+
+def forklift_physics():
+    """The same forklift driven in the browser: MuJoCo WASM, takes a pallet off a rack."""
+    one_page(SRC_FORKLIFT_PHYS, SRC_THUMB_FORKLIFT_PHYS, "forklift-physics")
 
 
 def leaves():
@@ -64,3 +76,4 @@ def leaves():
 if __name__ == "__main__":
     leaves()
     forklift()
+    forklift_physics()
