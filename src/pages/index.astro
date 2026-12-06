@@ -53,19 +53,19 @@ const LABS: Item[] = [
   { id: 'fall', title: 'Falling Leaves', sub: 'Lab · Isaac Sim', thumb: '/labs/thumbs/falling-leaves.jpg', play: '/labs/simready-leaves/fall/',
     text: 'All 56 leaves dropped in Isaac Sim with a thin-plate air model, replayed in the browser. Hover a leaf to see what it is.' },
 ];
-// AI for Engineering (CAD 101 + Surface Checker): links for L4-L7 are not in post-log.md yet -> the profile's activity page until they are.
-const FEED = 'https://www.linkedin.com/in/wenjin-tao/recent-activity/all/';
+// AI for Engineering (CAD 101 + Surface Checker)
 const post = (id: string) => `https://www.linkedin.com/feed/update/urn:li:activity:${id}/`;
 const AIENG: Item = { id: 'aieng', title: 'AI for Engineering', sub: 'CAD 101 · Surface Checker', thumb: '/home/now/cad101.jpg',
-  text: 'CAD 101: short visual lessons on how CAD works under the hood, from freeform surfaces and G0–G3 continuity to topology optimization, TPMS lattices and Booleans. Surface Checker: surfaces written as code by AI, rendered in Isaac Sim and checked with zebra stripes; G2 so far, G3 next.',
+  text: 'CAD 101: short visual lessons on how CAD works under the hood, from freeform surfaces and G0–G3 continuity to topology optimization, TPMS lattices, Booleans and meshing. Surface Checker: surfaces written as code by AI, rendered in Isaac Sim and checked with zebra stripes; G2 so far, G3 next.',
   days: [
     { date: '11/05', day: 'L1', title: 'From a point to a freeform surface', href: post('7524327657862324224') },
     { date: '11/06', day: 'L2', title: 'How curves meet (G0–G3)', href: post('7524606828048154624') },
-    { date: '', day: 'L3', title: 'How surfaces meet', href: 'https://www.linkedin.com/feed/update/urn:li:ugcPost:7526112794975453185/' },
-    { date: '', day: 'L4', title: 'How material finds its shape', href: FEED },
-    { date: '', day: 'L5', title: 'Topology optimization: SIMP, BESO, level set, MMC', href: FEED },
-    { date: '', day: 'L6', title: 'TPMS lattices', href: FEED },
-    { date: '', day: 'L7', title: 'Boolean operations', href: FEED },
+    { date: '11/13', day: 'L3', title: 'How surfaces meet', href: 'https://www.linkedin.com/feed/update/urn:li:ugcPost:7526112794975453185/' },
+    { date: '11/18', day: 'L4', title: 'How material finds its shape', href: post('7529038947503554560') },
+    { date: '11/23', day: 'L5', title: 'Topology optimization: SIMP, BESO, level set, MMC', href: post('7530850205693394945') },
+    { date: '11/24', day: 'L6', title: 'TPMS lattices', href: post('7531213236520787968') },
+    { date: '11/25', day: 'L7', title: 'Boolean operations', href: post('7531575535961939970') },
+    { date: '12/01', day: 'L8', title: 'Meshing for simulation', href: post('7533796895912185856') },
   ],
   links: [{ title: 'Issue 1: AI on surface modeling', href: post('7523608072913661952') }] };
 const NOW_ITEMS: Item[] = [
